@@ -38,6 +38,16 @@ function gateCheck(line: string): { characters: number; bytes: number } {
   if (line.includes("\n") || line.includes("\r")) {
     fail("joke must be exactly one line");
   }
+  if (line !== line.trim()) {
+    fail("joke has leading or trailing whitespace");
+  }
+  // Exactly one sentence: a single terminal mark at the very end, and
+  // none anywhere else — the competition asks for one sentence, not a
+  // paragraph squeezed onto one line.
+  const terminators = line.match(/[.!?]/g) ?? [];
+  if (terminators.length !== 1 || !/[.!?]$/.test(line)) {
+    fail("joke must be exactly one sentence ending in a single terminal mark");
+  }
   return { characters, bytes: Buffer.byteLength(line, "utf8") };
 }
 
